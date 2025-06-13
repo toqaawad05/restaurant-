@@ -703,21 +703,6 @@ input[type="radio"]:checked+.radio-dot {
           }
       }
 
-      /* Fade out animation */
-      .fade-out {
-          opacity: 0 !important;
-          animation: fadeOut 0.3s ease-in-out forwards;
-      }
-
-      @keyframes fadeOut {
-          from {
-              opacity: 1;
-          }
-          to {
-              opacity: 0;
-          }
-      }
-
       /* Responsive design */
       @media (max-width: 768px) {
           #checkout-loading-overlay h2 {

@@ -8,11 +8,11 @@ if (!isset($_SESSION['customer_id'])) {
 }
 
 // استلام ID المنتج من POST
-$cart_item_id = $_POST['cart_item_id'];
+$product_id = $_POST['product_id'];
 
 // تنفيذ الاستعلام لحذف العنصر من السلة
 $stmt = $connection->prepare("CALL RemoveCartItem(?, ?)");
-$stmt->bind_param("ii", $_SESSION['customer_id'], $cart_item_id);
+$stmt->bind_param("ii", $_SESSION['customer_id'], $product_id);
 $stmt->execute();
 
 // التحقق من نجاح الاستعلام

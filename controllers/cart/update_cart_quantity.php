@@ -10,7 +10,7 @@ if (!isset($_SESSION['customer_id'])) {
 }
 
 // استلام البيانات من POST
-$cart_item_id = $_POST['cart_item_id'];
+$product_id = $_POST['product_id'];
 $new_quantity = $_POST['quantity'];
 
 // التأكد من أن الكمية صحيحة
@@ -21,7 +21,7 @@ if ($new_quantity < 1) {
 
 // تنفيذ الاستعلام
 $stmt = $connection->prepare("CALL UpdateCartItemQuantity(?, ?, ?)");
-$stmt->bind_param("iii", $_SESSION['customer_id'], $cart_item_id, $new_quantity);
+$stmt->bind_param("iii", $_SESSION['customer_id'], $product_id, $new_quantity);
 $stmt->execute();
 
 // تحقق من نجاح الاستعلام

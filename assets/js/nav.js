@@ -186,7 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
                     },
-                    body: `cart_item_id=${encodeURIComponent(itemId)}`
+                    body: `product_id=${encodeURIComponent(itemId)}`
                 });
                 
                 // Check if response is ok first

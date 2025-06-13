@@ -1,7 +1,7 @@
 -- Create database
-CREATE DATABASE IF NOT EXISTS DevTeamRestaurantDB;
+CREATE DATABASE IF NOT EXISTS RestaurantDB2;
 
-USE DevTeamRestaurantDB;
+USE RestaurantDB2;
 
 
 CREATE TABLE Roles (
@@ -79,28 +79,21 @@ CREATE TABLE TableBooking (
     booking_time TIME NOT NULL,
     number_of_guests INT NOT NULL,
     booking_status VARCHAR(50) NOT NULL DEFAULT 'Reserved', -- حجز نشط
-    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id) ON DELETE CASCADE,
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
     UNIQUE KEY unique_booking (table_number, booking_date, booking_time)
 );
 
 -- Create Cart table
-CREATE TABLE Cart (
-    cart_id INT AUTO_INCREMENT PRIMARY KEY,
-    customer_id INT NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (customer_id) REFERENCES Customer (customer_id) ON DELETE CASCADE
-);
-
--- Create CartItem table
 CREATE TABLE CartItem (
-    cart_item_id INT AUTO_INCREMENT PRIMARY KEY,
-    cart_id INT NOT NULL,
+    customer_id INT NOT NULL,
     product_id INT NOT NULL,
     quantity INT NOT NULL,
-    FOREIGN KEY (cart_id) REFERENCES Cart (cart_id),
-    FOREIGN KEY (product_id) REFERENCES Product (product_id)
+    added_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (product_id) REFERENCES Product(product_id),
+    PRIMARY KEY (customer_id, product_id)
 );
-ALTER TABLE CartItem ADD UNIQUE(cart_id, product_id);
+
 
 
 -- Create Discount table with Roles support
@@ -120,48 +113,36 @@ CREATE TABLE Discount (
     Dstatus ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
     role_id INT DEFAULT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (role_id) REFERENCES Roles(role_id) ON DELETE SET NULL ON UPDATE CASCADE
+    FOREIGN KEY (role_id) REFERENCES Roles(role_id) ON UPDATE CASCADE
 );
 
-
-CREATE TABLE DiscountUsage (
-    usage_id INT AUTO_INCREMENT PRIMARY KEY,
-    customer_id INT NOT NULL,
-    discount_id INT NOT NULL,
-    usage_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    order_id INT NULL DEFAULT NULL,
-    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id) ON DELETE CASCADE,
-    FOREIGN KEY (discount_id) REFERENCES Discount(discount_id) ON DELETE CASCADE,
-    FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE,
-    UNIQUE (customer_id, discount_id, order_id) -- Optional: Enforce uniqueness
-);
 
 -- Create orders Table
 CREATE TABLE orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT NOT NULL,
     order_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    subtotal DECIMAL(10, 2) DEFAULT NULL,
     total_amount DECIMAL(10, 2) NOT NULL,
-    Ostatus VARCHAR(50) NOT NULL, -- (قيد التجهيز، تم التوصيل، تم الإلغاء...)
+    Ostatus VARCHAR(50) NOT NULL,
     discount_id INT DEFAULT NULL,
+    discount_amount DECIMAL(10,2) DEFAULT 0.00,
     delivery_fee DECIMAL(10, 2) DEFAULT 0.00,
     tax_amount DECIMAL(10, 2) DEFAULT 0.00,
-    FOREIGN KEY (customer_id) REFERENCES Customer (customer_id) ON DELETE CASCADE,
-    FOREIGN KEY (discount_id) REFERENCES Discount (discount_id) ON DELETE SET NULL
+    payment_method VARCHAR(50) DEFAULT NULL,
+    FOREIGN KEY (customer_id) REFERENCES Customer (customer_id),
+    FOREIGN KEY (discount_id) REFERENCES Discount (discount_id)
 );
-ALTER TABLE orders ADD COLUMN subtotal DECIMAL(10, 2) DEFAULT NULL AFTER order_date;
-ALTER TABLE orders ADD COLUMN discount_amount DECIMAL(10,2) DEFAULT 0.00 AFTER discount_id;
-ALTER TABLE orders ADD COLUMN payment_method VARCHAR(50) DEFAULT NULL AFTER tax_amount;
 
--- Create OrderDetail Table
-CREATE TABLE OrderDetail (
-    order_detail_id INT AUTO_INCREMENT PRIMARY KEY,
+-- Create OrderItems Table
+CREATE TABLE OrderItems (
     order_id INT NOT NULL,
     product_id INT NOT NULL,
     quantity INT NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
-    FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES Product (product_id) ON DELETE RESTRICT
+    FOREIGN KEY (order_id) REFERENCES orders (order_id),
+    FOREIGN KEY (product_id) REFERENCES Product (product_id),
+    PRIMARY key (order_id,product_id)
 );
 
 -- Create Invoice Table
@@ -182,9 +163,23 @@ CREATE TABLE Invoice (
     discount_value DECIMAL(10, 2),
     total_after_discount DECIMAL(10, 2) NOT NULL,
     payment_method VARCHAR(50) NOT NULL,
-    FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE,
-    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id) ON DELETE CASCADE
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id)
 );
+
+
+
+CREATE TABLE DiscountUsage (
+    customer_id INT NOT NULL,
+    discount_id INT NOT NULL,
+    usage_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    order_id INT NULL DEFAULT NULL,
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (discount_id) REFERENCES Discount(discount_id),
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    PRIMARY KEY (customer_id, discount_id, order_id) -- Optional: Enforce uniqueness
+);
+
 
 
 -- Create reviews table
@@ -195,20 +190,19 @@ CREATE TABLE IF NOT EXISTS reviews (
     rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
     comment TEXT NOT NULL,
     date DATETIME NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES Customer(customer_id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES Product(product_id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (product_id) REFERENCES Product(product_id)
 );
 
 
 -- Create Favorite table
 CREATE TABLE Favorite (
-    favorite_id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT NOT NULL,
     product_id INT NOT NULL,
     added_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id) ON DELETE CASCADE,
-    FOREIGN KEY (product_id) REFERENCES Product(product_id) ON DELETE CASCADE,
-    UNIQUE KEY unique_favorite (customer_id, product_id) -- لمنع التكرار
+    FOREIGN KEY (customer_id) REFERENCES Customer(customer_id),
+    FOREIGN KEY (product_id) REFERENCES Product(product_id),
+    PRIMARY KEY unique_favorite (customer_id, product_id) 
 );
 
 
@@ -220,7 +214,7 @@ CREATE TABLE OrderStatusLog (
     old_status VARCHAR(50) NULL,  -- Allow NULL for initial status
     new_status VARCHAR(50) NOT NULL,
     change_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (order_id) REFERENCES orders(order_id) ON DELETE CASCADE
+    FOREIGN KEY (order_id) REFERENCES orders(order_id)
 );
 
 CREATE TABLE AuditLog (
@@ -321,12 +315,9 @@ INSERT INTO TableBooking (customer_id, table_number, booking_date, booking_time,
 (1, 1, '2025-04-25', '21:00:00', 2, 'Cancelled');
 
 
--- بيانات العربات (Cart)
-INSERT INTO Cart (customer_id) VALUES
-(1), (2), (3), (4);
 
 -- عناصر العربة (CartItem)
-INSERT INTO CartItem (cart_id, product_id, quantity) VALUES
+INSERT INTO CartItem (customer_id, product_id, quantity) VALUES
 (1, 1, 1),
 (2, 2, 2),
 (3, 3, 1),
@@ -371,13 +362,13 @@ INSERT INTO TeamCreators (creator_id, first_name, last_name, role, university, b
 (1, 'Mohammed', 'Hosam', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2003-05-16', 'assets/imgs/aboutUs/mo_hossam.jpg', NULL, NULL, NULL),
 (2, 'Mostafa', 'Nasser', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2005-05-16', 'assets/imgs/aboutUs/mostafa.jpg', NULL, NULL, NULL),
 (3, 'Mohammed', 'Kamel', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2003-05-16', 'assets/imgs/aboutUs/M.K.jpg', NULL, NULL, NULL),
-(4, 'Yasmein', 'Elsayed', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2005-05-16', 'assets/imgs/aboutUs/default.jpg', NULL, NULL, NULL),
-(5, 'Yara', 'Mohammed', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2006-05-16', 'assets/imgs/aboutUs/default.jpg', NULL, NULL, NULL),
-(6, 'Nermeen', 'Shaaban', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2004-05-16', 'assets/imgs/aboutUs/default.jpg', NULL, NULL, NULL),
-(7, 'Maria', 'Emad', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2004-05-16', 'assets/imgs/aboutUs/default.jpg', NULL, NULL, NULL),
-(8, 'Nada', 'AbdElazeem', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2005-05-16', 'assets/imgs/aboutUs/default.jpg', NULL, NULL, NULL),
-(9, 'Esraa', 'Amer', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2003-05-16', 'assets/imgs/aboutUs/default.jpg', NULL, NULL, NULL),
-(10, 'Mariam', 'Mohammed', 'IT Programmer', 'Fayoum International Technology University (FITU)', '2005-05-16', 'assets/imgs/aboutUs/default.jpg', NULL, NULL, NULL);
+(4, 'Yasmein', 'Elsayed','IT Programmer', 'Fayoum International Technology University (FITU)', '2005-05-16', 'assets/imgs/aboutUs/yasmein.jpg', NULL, NULL, NULL),
+(5, 'Yara', 'Mohammed',  'IT Programmer', 'Fayoum International Technology University (FITU)', '2006-05-16', 'assets/imgs/aboutUs/yara.jpg', NULL, NULL, NULL),
+(6, 'Nermeen', 'Shaaban','IT Programmer', 'Fayoum International Technology University (FITU)', '2004-05-16', 'assets/imgs/aboutUs/nermein.jpg', NULL, NULL, NULL),
+(7, 'Maria', 'Emad',     'IT Programmer', 'Fayoum International Technology University (FITU)', '2004-05-16', 'assets/imgs/aboutUs/maria.jpg', NULL, NULL, NULL),
+(8, 'Nada', 'AbdElazeem','IT Programmer', 'Fayoum International Technology University (FITU)', '2005-05-16', 'assets/imgs/aboutUs/nada.jpg', NULL, NULL, NULL),
+(9, 'Esraa', 'Amer',     'IT Programmer', 'Fayoum International Technology University (FITU)', '2003-05-16', 'assets/imgs/aboutUs/esraa.jpg', NULL, NULL, NULL),
+(10,'Mariam', 'Mohammed','IT Programmer', 'Fayoum International Technology University (FITU)', '2005-05-16', 'assets/imgs/aboutUs/mariam.jpg', NULL, NULL, NULL);
 
 
 
@@ -395,7 +386,6 @@ SELECT
     c.address_state_province,
     c.address_postal_code,
     
-    -- صياغة العنوان الكامل بشكل منسق باستخدام CONCAT_WS لتفادي الفواصل الفارغة
     CONCAT_WS(', ',
         c.address_street,
         c.address_apt_suite,
@@ -510,7 +500,6 @@ LEFT JOIN Discount d ON o.discount_id = d.discount_id;
 -- Updated View 6: Order details with product info (unchanged but included for completeness)
 CREATE OR REPLACE VIEW view_order_details AS
 SELECT 
-    od.order_detail_id,
     od.order_id,
     od.product_id,
     p.Pname,
@@ -518,7 +507,7 @@ SELECT
     od.quantity,
     od.price,
     (od.quantity * od.price) AS item_total
-FROM OrderDetail od
+FROM OrderItems od
 JOIN Product p ON od.product_id = p.product_id;
 
 -- Additional helpful view: Complete order summary with all details
@@ -542,7 +531,8 @@ SELECT
     (SELECT SUM(vod.item_total) FROM view_order_details vod WHERE vod.order_id = vo.order_id) AS items_subtotal
 FROM view_orders vo;
 
--- -- View 9: reviews with Customer and product name
+
+-- View 9: reviews with Customer and product name
 -- Create view_reviews view
 CREATE OR REPLACE VIEW view_reviews AS
 SELECT 
@@ -565,6 +555,7 @@ JOIN
     Product p ON r.product_id = p.product_id
 ORDER BY 
     r.date DESC;
+
 
 -- Create view for product ratings summary
 CREATE OR REPLACE VIEW view_product_ratings AS
@@ -600,6 +591,8 @@ SELECT
     c.Caname 
 from Category c;
 
+
+
 CREATE VIEW view_bookings AS
 SELECT 
     tb.booking_id,
@@ -616,17 +609,19 @@ JOIN
     Customer c ON tb.customer_id = c.customer_id;
 
 
+
 CREATE OR REPLACE VIEW view_cart_items AS
 SELECT 
-    ci.cart_item_id,
-    ci.cart_id,
-    ca.customer_id,
+    ci.product_id,
+    ci.customer_id,
     p.Pname AS product_name,
     p.price,
     p.image_url,
-    ci.quantity
+    p.Pdescription,
+    ci.quantity,
+    (ci.quantity * p.price) AS total_price,
+    ci.added_at
 FROM CartItem ci
-JOIN Cart ca ON ci.cart_id = ca.cart_id
 JOIN Product p ON ci.product_id = p.product_id;
 
 
@@ -643,7 +638,6 @@ FROM Discount d;
 
 CREATE VIEW view_favorites AS
 SELECT 
-    f.favorite_id,
     c.customer_id,
     c.first_name,
     c.last_name,
@@ -680,7 +674,7 @@ SELECT
     p.Pname,
     SUM(od.quantity) AS total_sold,
     SUM(od.price * od.quantity) AS total_revenue
-FROM OrderDetail od
+FROM OrderItems od
 JOIN Product p ON od.product_id = p.product_id
 GROUP BY p.product_id
 ORDER BY total_sold DESC;
@@ -743,7 +737,8 @@ FROM orders
 GROUP BY sale_month
 ORDER BY sale_month DESC;
 
-CREATE VIEW View_DiscountUsageSummary AS
+-- Corrected View to match your DiscountUsage table structure
+CREATE OR REPLACE VIEW View_DiscountUsageSummary AS
 SELECT
     d.discount_id,
     d.discount_code,
@@ -759,32 +754,112 @@ SELECT
     d.usage_per_user,
     d.Dstatus AS original_status,
     CASE
-        WHEN NOW() BETWEEN d.Dstart_date AND d.Dend_date THEN 'active'
+        WHEN NOW() BETWEEN d.Dstart_date AND d.Dend_date AND d.Dstatus = 'active' THEN 'active'
         ELSE 'inactive'
     END AS dynamic_status,
     d.role_id,
     d.created_at,
-    COUNT(u.usage_id) AS total_usage_count
+    COUNT(du.customer_id) AS total_usage_count,
+    COUNT(DISTINCT du.customer_id) AS unique_users_count,
+    CASE 
+        WHEN d.usage_limit > 0 AND COUNT(du.customer_id) >= d.usage_limit THEN 'limit_reached'
+        WHEN NOW() > d.Dend_date THEN 'expired'
+        WHEN NOW() < d.Dstart_date THEN 'not_started'
+        WHEN d.Dstatus = 'inactive' THEN 'disabled'
+        ELSE 'available'
+    END AS availability_status
 FROM Discount d
-LEFT JOIN DiscountUsage u ON d.discount_id = u.discount_id
-GROUP BY d.discount_id;
+LEFT JOIN DiscountUsage du ON d.discount_id = du.discount_id
+GROUP BY 
+    d.discount_id, d.discount_code, d.discount_type, d.discount_value, 
+    d.discount_percentage, d.Dstart_date, d.Dend_date, d.minimum_order_amount,
+    d.maximum_discount, d.Ddescription, d.usage_limit, d.usage_per_user,
+    d.Dstatus, d.role_id, d.created_at;
 
--- Cart Summary View for Checkout
+-- Additional view for customer-specific discount usage
+CREATE OR REPLACE VIEW View_CustomerDiscountUsage AS
+SELECT
+    du.customer_id,
+    du.discount_id,
+    d.discount_code,
+    COUNT(*) AS customer_usage_count,
+    d.usage_per_user,
+    CASE 
+        WHEN COUNT(*) >= d.usage_per_user THEN 'limit_reached'
+        ELSE 'available'
+    END AS customer_availability,
+    MAX(du.usage_date) AS last_used_date,
+    MIN(du.usage_date) AS first_used_date
+FROM DiscountUsage du
+JOIN Discount d ON du.discount_id = d.discount_id
+GROUP BY du.customer_id, du.discount_id, d.discount_code, d.usage_per_user;
+
+-- -- View for available discounts for a specific customer role
+-- CREATE OR REPLACE VIEW View_AvailableDiscounts AS
+-- SELECT
+--     d.discount_id,
+--     d.discount_code,
+--     d.discount_type,
+--     d.discount_value,
+--     d.discount_percentage,
+--     d.Dstart_date,
+--     d.Dend_date,
+--     d.minimum_order_amount,
+--     d.maximum_discount,
+--     d.Ddescription,
+--     d.role_id,
+--     COUNT(du.customer_id) AS current_usage_count,
+--     d.usage_limit,
+--     CASE 
+--         WHEN d.usage_limit > 0 THEN (d.usage_limit - COUNT(du.customer_id))
+--         ELSE NULL 
+--     END AS remaining_uses
+-- FROM Discount d
+-- LEFT JOIN DiscountUsage du ON d.discount_id = du.discount_id
+-- WHERE 
+--     d.Dstatus = 'active'
+--     AND NOW() BETWEEN d.Dstart_date AND d.Dend_date
+--     AND (d.usage_limit = 0 OR COUNT(du.customer_id) < d.usage_limit)
+-- GROUP BY 
+--     d.discount_id, d.discount_code, d.discount_type, d.discount_value,
+--     d.discount_percentage, d.Dstart_date, d.Dend_date, d.minimum_order_amount,
+--     d.maximum_discount, d.Ddescription, d.role_id, d.usage_limit;
+
+
+-- Cart Summary View for Checkout (without Cart table)
 CREATE OR REPLACE VIEW view_cart_summary AS
 SELECT 
-    c.customer_id,
-    ci.cart_id,
+    ci.customer_id,
+    p.product_id,
+    p.Pname AS product_name,
+    p.price,
+    p.image_url,
+    p.Pdescription,
+    ci.quantity,
+    (p.price * ci.quantity) AS item_total,
+    SUM(p.price * ci.quantity) OVER (PARTITION BY ci.customer_id) AS cart_total,
+    COUNT(*) OVER (PARTITION BY ci.customer_id) AS total_items_count,
+    SUM(ci.quantity) OVER (PARTITION BY ci.customer_id) AS total_quantity,
+    ci.added_at
+FROM CartItem ci
+JOIN Product p ON ci.product_id = p.product_id
+JOIN Customer c ON ci.customer_id = c.customer_id;
+
+-- Alternative: Simplified version without customer join if not needed
+CREATE OR REPLACE VIEW view_cart_summary_simple AS
+SELECT 
+    ci.customer_id,
     p.product_id,
     p.Pname AS product_name,
     p.price,
     p.image_url,
     ci.quantity,
     (p.price * ci.quantity) AS item_total,
-    SUM(p.price * ci.quantity) OVER (PARTITION BY c.customer_id) AS cart_total
-FROM Cart c
-JOIN CartItem ci ON c.cart_id = ci.cart_id
+    SUM(p.price * ci.quantity) OVER (PARTITION BY ci.customer_id) AS cart_total,
+    COUNT(*) OVER (PARTITION BY ci.customer_id) AS total_items_count,
+    SUM(ci.quantity) OVER (PARTITION BY ci.customer_id) AS total_quantity
+FROM CartItem ci
 JOIN Product p ON ci.product_id = p.product_id;
-
 
 
 -- Create view for team creators with age calculation
@@ -874,6 +949,123 @@ END$$
 DELIMITER ;
 
 
+DELIMITER //
+
+-- Procedure to increment cart item quantity
+CREATE PROCEDURE sp_increment_cart_item(
+    IN p_product_id INT,
+    IN p_customer_id INT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
+    UPDATE CartItem 
+    SET quantity = quantity + 1 
+    WHERE product_id = p_product_id AND customer_id = p_customer_id;
+    
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cart item not found';
+    END IF;
+    
+    COMMIT;
+END //
+
+-- Procedure to decrement cart item quantity
+CREATE PROCEDURE sp_decrement_cart_item(
+    IN p_product_id INT,
+    IN p_customer_id INT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
+    UPDATE CartItem 
+    SET quantity = GREATEST(quantity - 1, 1) 
+    WHERE product_id = p_product_id AND customer_id = p_customer_id;
+    
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cart item not found';
+    END IF;
+    
+    COMMIT;
+END //
+
+-- Procedure to delete cart item
+CREATE PROCEDURE sp_delete_cart_item(
+    IN p_product_id INT,
+    IN p_customer_id INT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
+    DELETE FROM CartItem 
+    WHERE product_id = p_product_id AND customer_id = p_customer_id;
+    
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cart item not found';
+    END IF;
+    
+    COMMIT;
+END //
+
+-- Procedure to update cart item quantity
+CREATE PROCEDURE sp_update_cart_item(
+    IN p_quantity INT,
+    IN p_product_id INT,
+    IN p_customer_id INT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
+    IF p_quantity <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantity must be greater than 0';
+    END IF;
+    
+    UPDATE CartItem 
+    SET quantity = p_quantity 
+    WHERE product_id = p_product_id AND customer_id = p_customer_id;
+    
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cart item not found';
+    END IF;
+    
+    COMMIT;
+END //
+
+-- Procedure to get cart items for a customer
+CREATE PROCEDURE sp_get_cart_items(
+    IN p_customer_id INT
+)
+BEGIN
+    SELECT product_id, image_url, product_name, quantity, price, total_price 
+    FROM view_cart_items 
+    WHERE customer_id = p_customer_id;
+END //
+
+DELIMITER ;
 
 
 
@@ -1162,28 +1354,6 @@ END$$
 
 DELIMITER ;
 
--- ==================================================
--- EXAMPLE USAGE QUERIES
--- ==================================================
-
--- View all discounts with detailed information
--- SELECT * FROM discount_management_view;
-
--- Add a percentage discount
--- CALL AddDiscount('SAVE20', 'percentage', NULL, 20.00, '2024-01-01 00:00:00', '2024-12-31 23:59:59', 50.00, 100.00, '20% off for orders over $50', 100, 1, 'active', NULL);
-
--- Add a fixed amount discount
--- CALL AddDiscount('FLAT10', 'fixed', 10.00, NULL, '2024-01-01 00:00:00', '2024-12-31 23:59:59', 25.00, NULL, '$10 off for orders over $25', 50, 1, 'active', 1);
-
--- Edit a discount
--- CALL EditDiscount(1, 'SAVE25', 'percentage', NULL, 25.00, '2024-01-01 00:00:00', '2024-12-31 23:59:59', 75.00, 150.00, '25% off for orders over $75', 200, 2, 'active', NULL);
-
--- Delete a discount
--- CALL DeleteDiscount(1);
-
-
-
-
 
 DELIMITER $$
 
@@ -1311,70 +1481,141 @@ DELIMITER ;
 
 DELIMITER $$
 
+-- Add product to cart (simplified without Cart table)
 CREATE PROCEDURE AddProductToCart (
     IN p_customer_id INT,
     IN p_product_id INT,
     IN p_quantity INT
 )
 BEGIN
-    DECLARE v_cart_id INT;
-
-    -- 1. البحث عن عربة العميل
-    SELECT cart_id INTO v_cart_id
-    FROM Cart
-    WHERE customer_id = p_customer_id
-    LIMIT 1;
-
-    -- 2. إذا لم توجد، أنشئ عربة جديدة
-    IF v_cart_id IS NULL THEN
-        INSERT INTO Cart (customer_id) VALUES (p_customer_id);
-        SET v_cart_id = LAST_INSERT_ID();
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
+    -- Validate inputs
+    IF p_quantity <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantity must be greater than 0';
     END IF;
-
-    -- 3. أضف المنتج أو حدث الكمية
-    INSERT INTO CartItem (cart_id, product_id, quantity)
-    VALUES (v_cart_id, p_product_id, p_quantity)
-    ON DUPLICATE KEY UPDATE quantity = quantity + p_quantity;
-
+    
+    -- Add product or update quantity if already exists
+    INSERT INTO CartItem (customer_id, product_id, quantity, added_at)
+    VALUES (p_customer_id, p_product_id, p_quantity, NOW())
+    ON DUPLICATE KEY UPDATE 
+        quantity = quantity + p_quantity,
+        added_at = NOW();
+    
+    COMMIT;
 END$$
 
 DELIMITER ;
 
-
-
 DELIMITER //
+
+-- Update cart item quantity (simplified)
 CREATE PROCEDURE UpdateCartItemQuantity(
     IN p_customer_id INT,
-    IN p_cart_item_id INT,
+    IN p_product_id INT,
     IN p_quantity INT
 )
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
+    -- Validate inputs
+    IF p_quantity <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Quantity must be greater than 0';
+    END IF;
+    
     UPDATE CartItem
     SET quantity = p_quantity
-    WHERE cart_item_id = p_cart_item_id
-    AND cart_id IN (
-        SELECT cart_id FROM Cart WHERE customer_id = p_customer_id
-    );
-END;
-//
-DELIMITER ;
+    WHERE customer_id = p_customer_id AND product_id = p_product_id;
+    
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cart item not found';
+    END IF;
+    
+    COMMIT;
+END //
 
+DELIMITER ;
 
 DELIMITER //
+
+-- Remove cart item (simplified)
 CREATE PROCEDURE RemoveCartItem(
     IN p_customer_id INT,
-    IN p_cart_item_id INT
+    IN p_product_id INT
 )
 BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
     DELETE FROM CartItem
-    WHERE cart_item_id = p_cart_item_id
-    AND cart_id IN (
-        SELECT cart_id FROM Cart WHERE customer_id = p_customer_id
-    );
-END;
-//
+    WHERE customer_id = p_customer_id AND product_id = p_product_id;
+    
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cart item not found';
+    END IF;
+    
+    COMMIT;
+END //
+
 DELIMITER ;
 
+DELIMITER //
+
+-- Clear entire cart for customer
+CREATE PROCEDURE ClearCart(
+    IN p_customer_id INT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+        RESIGNAL;
+    END;
+    
+    START TRANSACTION;
+    
+    DELETE FROM CartItem WHERE customer_id = p_customer_id;
+    
+    COMMIT;
+END //
+
+DELIMITER ;
+
+DELIMITER //
+
+-- Get cart summary (total items and total price)
+CREATE PROCEDURE GetCartSummary(
+    IN p_customer_id INT,
+    OUT p_total_items INT,
+    OUT p_total_price DECIMAL(10,2)
+)
+BEGIN
+    SELECT 
+        COALESCE(SUM(quantity), 0),
+        COALESCE(SUM(quantity * price), 0.00)
+    INTO p_total_items, p_total_price
+    FROM view_cart_items 
+    WHERE customer_id = p_customer_id;
+END //
+
+DELIMITER ;
 
 
 -- ✅ Procedure 5: CreateInvoice
@@ -1437,7 +1678,7 @@ CREATE PROCEDURE GetOrderDetails(
 )
 BEGIN
     SELECT d.product_id, p.Pname, d.quantity, d.price, (d.quantity * d.price) AS total
-    FROM OrderDetail d
+    FROM OrderItems d
     JOIN Product p ON d.product_id = p.product_id
     WHERE d.order_id = p_order_id;
 END$$
@@ -1799,11 +2040,10 @@ END$$
 DELIMITER ;
 
 
-
 -- الحل الأول: تعديل CreateOrder procedure لتجنب الإدراج المزدوج
 DROP PROCEDURE IF EXISTS CreateOrder;
 DELIMITER $$
-CREATE DEFINER=`root`@`localhost` PROCEDURE `CreateOrder`(IN `p_customer_id` INT, IN `p_payment_method` VARCHAR(50), IN `p_discount_code` VARCHAR(50), OUT `p_order_id` INT)
+CREATE PROCEDURE `CreateOrder`(IN `p_customer_id` INT, IN `p_payment_method` VARCHAR(50), IN `p_discount_code` VARCHAR(50), OUT `p_order_id` INT)
 BEGIN
     -- Variable declarations
     DECLARE v_cart_total DECIMAL(10,2) DEFAULT 0.00;
@@ -1844,9 +2084,8 @@ BEGIN
         v_product_count,
         v_cart_total
     FROM CartItem ci
-    JOIN Cart c ON ci.cart_id = c.cart_id
     JOIN Product p ON ci.product_id = p.product_id
-    WHERE c.customer_id = p_customer_id;
+    WHERE ci.customer_id = p_customer_id;
 
     IF v_product_count = 0 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Cart is empty.';
@@ -1895,26 +2134,7 @@ BEGIN
             SET v_discount_id = @_ApplyDiscount_discount_id;
             
             -- التحقق من نجاح تطبيق الخصم
-            IF v_discount_message LIKE '%applied successfully%' AND v_discount_amount > 0 AND v_discount_id IS NOT NULL THEN
-                -- تسجيل استخدام الخصم مع الحماية من التكرار
-                INSERT IGNORE INTO DiscountUsage (customer_id, discount_id, usage_date)
-                VALUES (p_customer_id, v_discount_id, NOW());
-                
-                -- التحقق من نجاح الإدراج
-                IF ROW_COUNT() = 0 THEN
-                    -- فشل في تسجيل الاستخدام (ربما تم استخدامه بالفعل)
-                    -- التحقق مرة أخرى من الاستخدام
-                    SELECT COUNT(*) INTO v_existing_usage_count
-                    FROM DiscountUsage 
-                    WHERE customer_id = p_customer_id AND discount_id = v_discount_id;
-                    
-                    IF v_existing_usage_count > 0 THEN
-                        SET v_discount_id = NULL;
-                        SET v_discount_amount = 0.00;
-                        SET v_discount_message = 'Discount code already used';
-                    END IF;
-                END IF;
-            ELSE
+            IF v_discount_message NOT LIKE '%applied successfully%' AND v_discount_amount < 0 AND v_discount_id IS NULL THEN
                 -- فشل في تطبيق الخصم
                 SET v_discount_id = NULL;
                 SET v_discount_amount = 0.00;
@@ -1962,7 +2182,7 @@ BEGIN
     SET p_order_id = LAST_INSERT_ID();
 
     -- إدراج تفاصيل الطلب
-    INSERT INTO OrderDetail (order_id, product_id, quantity, price)
+    INSERT INTO OrderItems (order_id, product_id, quantity, price)
     SELECT 
         p_order_id, 
         ci.product_id, 
@@ -1970,14 +2190,11 @@ BEGIN
         p.price
     FROM CartItem ci
     JOIN Product p ON ci.product_id = p.product_id
-    JOIN Cart c ON ci.cart_id = c.cart_id
-    WHERE c.customer_id = p_customer_id;
+    WHERE ci.customer_id = p_customer_id;
 
     -- مسح السلة بعد إنشاء الطلب بنجاح
-    DELETE CartItem
-    FROM CartItem
-    JOIN Cart ON CartItem.cart_id = Cart.cart_id
-    WHERE Cart.customer_id = p_customer_id;
+    DELETE FROM CartItem
+    WHERE customer_id = p_customer_id;
 
     COMMIT;
 END$$
@@ -2165,11 +2382,11 @@ DELIMITER ;
 
 -- -- 4. تحديث إجمالي الفاتورة تلقائيًا بعد إضافة تفاصيل الطلب
 -- CREATE TRIGGER update_invoice_total_after_detail_insert
--- AFTER INSERT ON OrderDetail
+-- AFTER INSERT ON OrderItems
 -- FOR EACH ROW
 -- BEGIN
 --     DECLARE order_total DECIMAL(10,2);
---     SELECT SUM(quantity * price) INTO order_total FROM OrderDetail WHERE order_id = NEW.order_id;
+--     SELECT SUM(quantity * price) INTO order_total FROM OrderItems WHERE order_id = NEW.order_id;
 
 --     UPDATE Invoice
 --     SET total_amount = order_total
@@ -2178,11 +2395,11 @@ DELIMITER ;
 
 -- -- 5. تحديث إجمالي الفاتورة تلقائيًا عند حذف منتج من الطلب
 -- CREATE TRIGGER update_invoice_total_after_detail_delete
--- AFTER DELETE ON OrderDetail
+-- AFTER DELETE ON OrderItems
 -- FOR EACH ROW
 -- BEGIN
 --     DECLARE order_total DECIMAL(10,2);
---     SELECT SUM(quantity * price) INTO order_total FROM OrderDetail WHERE order_id = OLD.order_id;
+--     SELECT SUM(quantity * price) INTO order_total FROM OrderItems WHERE order_id = OLD.order_id;
 
 --     UPDATE Invoice
 --     SET total_amount = IFNULL(order_total, 0)
@@ -2197,7 +2414,7 @@ DELIMITER ;
 --     DECLARE product_ordered INT;
 --     SELECT COUNT(*) INTO product_ordered
 --     FROM orders O
---     JOIN OrderDetail OD ON O.order_id = OD.order_id
+--     JOIN OrderItems OD ON O.order_id = OD.order_id
 --     WHERE O.customer_id = NEW.customer_id AND OD.product_id = NEW.product_id;
 
 --     IF product_ordered = 0 THEN
@@ -2259,43 +2476,43 @@ DELIMITER ;
 
 DELIMITER $$
 
--- After Insert on OrderDetail
+-- After Insert on OrderItems
 CREATE TRIGGER after_order_detail_insert
-AFTER INSERT ON OrderDetail
+AFTER INSERT ON OrderItems
 FOR EACH ROW
 BEGIN
     UPDATE orders
     SET total_amount = (
         SELECT SUM(quantity * price) 
-        FROM OrderDetail 
+        FROM OrderItems 
         WHERE order_id = NEW.order_id
     )
     WHERE order_id = NEW.order_id;
 END $$
 
--- After Update on OrderDetail
+-- After Update on OrderItems
 CREATE TRIGGER after_order_detail_update
-AFTER UPDATE ON OrderDetail
+AFTER UPDATE ON OrderItems
 FOR EACH ROW
 BEGIN
     UPDATE orders
     SET total_amount = (
         SELECT SUM(quantity * price) 
-        FROM OrderDetail 
+        FROM OrderItems 
         WHERE order_id = NEW.order_id
     )
     WHERE order_id = NEW.order_id;
 END $$
 
--- After Delete on OrderDetail
+-- After Delete on OrderItems
 CREATE TRIGGER after_order_detail_delete
-AFTER DELETE ON OrderDetail
+AFTER DELETE ON OrderItems
 FOR EACH ROW
 BEGIN
     UPDATE orders
     SET total_amount = (
         SELECT SUM(quantity * price) 
-        FROM OrderDetail 
+        FROM OrderItems 
         WHERE order_id = OLD.order_id
     )
     WHERE order_id = OLD.order_id;
@@ -2459,7 +2676,7 @@ END $$
 
 -- Trigger to validate order details before insert
 CREATE TRIGGER before_order_detail_insert
-BEFORE INSERT ON OrderDetail
+BEFORE INSERT ON OrderItems
 FOR EACH ROW
 BEGIN
     DECLARE v_product_price DECIMAL(10,2);
@@ -2511,23 +2728,23 @@ DELIMITER ;
 
 
 
--- إصلاح total_amount في الطلبات الموجودة
--- هذا الكود سيحدث جميع الطلبات التي تحتوي على خصومات وضرائب
+-- -- إصلاح total_amount في الطلبات الموجودة
+-- -- هذا الكود سيحدث جميع الطلبات التي تحتوي على خصومات وضرائب
 
-UPDATE orders 
-SET total_amount = (
-    subtotal 
-    - COALESCE(discount_amount, 0) 
-    + COALESCE(tax_amount, 0) 
-    + COALESCE(delivery_fee, 0)
-)
-WHERE 
-    total_amount != (
-        subtotal 
-        - COALESCE(discount_amount, 0) 
-        + COALESCE(tax_amount, 0) 
-        + COALESCE(delivery_fee, 0)
-    );
+-- UPDATE orders 
+-- SET total_amount = (
+--     subtotal 
+--     - COALESCE(discount_amount, 0) 
+--     + COALESCE(tax_amount, 0) 
+--     + COALESCE(delivery_fee, 0)
+-- )
+-- WHERE 
+--     total_amount != (
+--         subtotal 
+--         - COALESCE(discount_amount, 0) 
+--         + COALESCE(tax_amount, 0) 
+--         + COALESCE(delivery_fee, 0)
+--     );
 
 -- أو إذا كنت تريد إصلاح طلب محدد فقط (مثل order_id = 18)
 -- UPDATE orders 

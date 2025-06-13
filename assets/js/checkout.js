@@ -35,24 +35,24 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Handle the global loader separately (keep original behavior)
-    const globalLoader = document.getElementById("loader");
-    const loaderVideo = document.getElementById("loader-video");
-    const loaderText = document.getElementById("g");
+    // const globalLoader = document.getElementById("loader");
+    // const loaderVideo = document.getElementById("loader-video");
+    // const loaderText = document.getElementById("g");
     
-    // Update global loader text for checkout page
-    if (loaderText) {
-        loaderText.textContent = "Loading checkout...";
-    }
+    // // Update global loader text for checkout page
+    // if (loaderText) {
+    //     loaderText.textContent = "Loading checkout...";
+    // }
     
-    // Hide global loader after page content is loaded
-    window.addEventListener('load', function() {
-        if (globalLoader) {
-            globalLoader.classList.add("fade-out");
-            setTimeout(() => {
-                globalLoader.style.display = "none";
-            }, 500);
-        }
-    });
+    // // Hide global loader after page content is loaded
+    // window.addEventListener('load', function() {
+    //     if (globalLoader) {
+    //         globalLoader.classList.add("fade-out");
+    //         setTimeout(() => {
+    //             globalLoader.style.display = "none";
+    //         }, 500);
+    //     }
+    // });
     
     // Toggle sections
     const toggleButtons = document.querySelectorAll('[data-toggle]');

@@ -94,7 +94,7 @@ $catgory_result = $connection->query($catgory_query);
           <div class="cart-items-list">
             <?php if (!empty($items)): ?>
                 <?php foreach ($items as $item): ?>
-                    <div class="cart-item-dropdown" data-cart-item-id="<?= $item['cart_item_id'] ?? 0 ?>">
+                    <div class="cart-item-dropdown" data-cart-item-id="<?= $item['product_id'] ?? 0 ?>">
                         <div class="Drop-item-info">
                             <img src="<?= htmlspecialchars($item['image_url']) ?>" 
                                 alt="<?= htmlspecialchars($item['product_name'] ?? 'Product') ?>">
@@ -102,19 +102,19 @@ $catgory_result = $connection->query($catgory_query);
                                 <p class="item-name"><?= htmlspecialchars($item['product_name'] ?? 'Unnamed Product') ?></p>
                                 <!-- Quantity Controls -->
                                 <div class="Dropquantity-controls">
-                                    <button class="Dropquantity-btn minus" data-id="<?= $item['cart_item_id'] ?? 0 ?>">-</button>
+                                    <button class="Dropquantity-btn minus" data-id="<?= $item['product_id'] ?? 0 ?>">-</button>
                                     <input type="number" 
                                           class="Dropquantity-input" 
                                           value="<?= htmlspecialchars($item['quantity'] ?? 0) ?>" 
                                           min="1" 
                                           readonly>
-                                    <button class="Dropquantity-btn plus" data-id="<?= $item['cart_item_id'] ?? 0 ?>">+</button>
+                                    <button class="Dropquantity-btn plus" data-id="<?= $item['product_id'] ?? 0 ?>">+</button>
                                 </div>
                             </div>
                         </div>
                         <div class="item-price" data-price="<?= htmlspecialchars($item['price'] ?? 0) ?>">
                             $<?= number_format(($item['price'] ?? 0) * ($item['quantity'] ?? 0), 2) ?>
-                            <button onclick="removeItem(<?= $item['cart_item_id'] ?? 0 ?>)" class="remove-btn">
+                            <button onclick="removeItem(<?= $item['product_id'] ?? 0 ?>)" class="remove-btn">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -218,7 +218,7 @@ function setupQuantityControls() {
             fetch('controllers/cart/update_cart_quantity.php', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `cart_item_id=${cartItemId}&quantity=${quantity}`
+                body: `product_id=${cartItemId}&quantity=${quantity}`
             })
             .then(() => {
                 // Update subtotal after successful server update

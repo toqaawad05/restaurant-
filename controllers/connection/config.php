@@ -2,7 +2,7 @@
     $server = "localhost";
     $user = "root";
     $password = "";
-    $db = "DevTeamRestaurantDB";
+    $db = "RestaurantDB2";
 
     $connection = new mysqli($server,$user,$password,$db);
 

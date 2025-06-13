@@ -320,6 +320,7 @@ if (count($cart_items)==0) {
 </script>
 <?php include "./components/foot.php"; ?>
 <script src="./assets/js/dark.js"></script>
+<script src="./assets/js/loader.js"></script>
 <script defer src="assets/js/nav.js"></script>
 <script src="assets/js/checkout.js"></script>
 <script src="./assets/sweetalert2/sweetalert2.min.js"></script>

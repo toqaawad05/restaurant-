@@ -89,18 +89,18 @@ $delivery_fee = ($total_price > 100) ? 0 : 15; // شحن مجاني فوق 100$
                     <?php } else {
 
                     foreach ($cart_items as $row): ?>
-                        <div class="cart-item" data-item-id="<?= $row['cart_item_id'] ?>">
+                        <div class="cart-item" data-item-id="<?= $row['product_id'] ?>">
                             <img src="<?= htmlspecialchars($row['image_url']) ?>" alt="<?= htmlspecialchars($row['product_name']) ?>" class="item-image">
                             <div class="item-details">
                                 <h3 class="item-title"><?= htmlspecialchars($row['product_name']) ?></h3>
                                 <p class="item-price"><?= number_format($row['price'], 2) ?> $</p>
                                 <div class="item-actions">
                                     <div class="quantity-control">
-                                        <button class="quantity-btn minus" data-id="<?= $row['cart_item_id'] ?>">-</button>
-                                        <input type="number" value="<?= $row['quantity'] ?>" min="1" class="quantity-input" data-id="<?= $row['cart_item_id'] ?>">
-                                        <button class="quantity-btn plus" data-id="<?= $row['cart_item_id'] ?>">+</button>
+                                        <button class="quantity-btn minus" data-id="<?= $row['product_id'] ?>">-</button>
+                                        <input type="number" value="<?= $row['quantity'] ?>" min="1" class="quantity-input" data-id="<?= $row['product_id'] ?>">
+                                        <button class="quantity-btn plus" data-id="<?= $row['product_id'] ?>">+</button>
                                     </div>
-                                    <button class="remove-item" data-id="<?= $row['cart_item_id'] ?>">
+                                    <button class="remove-item" data-id="<?= $row['product_id'] ?>">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
