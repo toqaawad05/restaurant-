@@ -2059,13 +2059,15 @@ BEGIN
     DECLARE v_product_count INT DEFAULT 0;
     DECLARE v_discount_message VARCHAR(255);
     DECLARE v_existing_usage_count INT DEFAULT 0;
+    DECLARE v_usage_per_user INT DEFAULT 1;
+    DECLARE v_discount_valid BOOLEAN DEFAULT FALSE;
 
     -- Error handler
     DECLARE CONTINUE HANDLER FOR 1062
     BEGIN
         -- Handle duplicate key error specifically
         ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Discount code has already been used by this customer';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Discount code has already been used maximum times by this customer';
     END;
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -2112,20 +2114,44 @@ BEGIN
 
     -- تطبيق الخصم إذا تم توفيره
     IF p_discount_code IS NOT NULL AND p_discount_code <> '' THEN
-        -- التحقق المسبق من استخدام الخصم لتجنب أي مشاكل
-        SELECT COUNT(*) INTO v_existing_usage_count
-        FROM DiscountUsage du
-        JOIN Discount d ON du.discount_id = d.discount_id
-        WHERE du.customer_id = p_customer_id 
-        AND d.discount_code = p_discount_code;
+        -- الحصول على معلومات الخصم أولاً
+        SELECT 
+            d.discount_id,
+            d.usage_per_user
+        INTO 
+            v_discount_id,
+            v_usage_per_user
+        FROM Discount d
+        WHERE d.discount_code = p_discount_code
+        AND d.Dstatus = 'active'
+        AND NOW() BETWEEN d.Dstart_date AND d.Dend_date
+        LIMIT 1;
         
-        IF v_existing_usage_count > 0 THEN
-            -- المستخدم استخدم هذا الكود من قبل
-            SET v_discount_id = NULL;
-            SET v_discount_amount = 0.00;
-            SET v_discount_message = 'Discount code already used';
+        -- إذا وُجد الكوبون، احسب عدد مرات الاستخدام
+        IF v_discount_id IS NOT NULL THEN
+            SELECT COUNT(*) INTO v_existing_usage_count
+            FROM DiscountUsage du
+            WHERE du.discount_id = v_discount_id 
+            AND du.customer_id = p_customer_id;
         ELSE
-            -- محاولة تطبيق الخصم بدون تسجيل الاستخدام أولاً
+            SET v_existing_usage_count = 0;
+        END IF;
+
+        -- التحقق من وجود الكوبون وصلاحيته
+        IF v_discount_id IS NULL THEN
+            SET v_discount_amount = 0.00;
+            SET v_discount_message = 'Invalid or expired discount code';
+            SET v_discount_valid = FALSE;
+        ELSEIF v_existing_usage_count >= v_usage_per_user THEN
+            -- المستخدم استنفد عدد مرات الاستخدام المسموح
+            SET v_discount_amount = 0.00;
+            SET v_discount_message = CONCAT('Discount code usage limit exceeded (', v_existing_usage_count, '/', v_usage_per_user, ')');
+            SET v_discount_valid = FALSE;
+        ELSE
+            -- يمكن للمستخدم استخدام الكوبون
+            SET v_discount_valid = TRUE;
+            
+            -- محاولة تطبيق الخصم
             CALL ApplyDiscount(p_customer_id, p_discount_code, v_cart_total, false);
             
             -- الحصول على نتائج ApplyDiscount
@@ -2134,10 +2160,11 @@ BEGIN
             SET v_discount_id = @_ApplyDiscount_discount_id;
             
             -- التحقق من نجاح تطبيق الخصم
-            IF v_discount_message NOT LIKE '%applied successfully%' AND v_discount_amount < 0 AND v_discount_id IS NULL THEN
+            IF v_discount_message NOT LIKE '%applied successfully%' OR v_discount_amount <= 0 OR v_discount_id IS NULL THEN
                 -- فشل في تطبيق الخصم
                 SET v_discount_id = NULL;
                 SET v_discount_amount = 0.00;
+                SET v_discount_valid = FALSE;
             END IF;
         END IF;
     END IF;
@@ -2193,17 +2220,11 @@ BEGIN
     WHERE ci.customer_id = p_customer_id;
 
     -- مسح السلة بعد إنشاء الطلب بنجاح
-    DELETE FROM CartItem
-    WHERE customer_id = p_customer_id;
+    DELETE FROM CartItem WHERE customer_id = p_customer_id;
 
     COMMIT;
 END$$
 DELIMITER ;
--- الحل الثاني: إضافة unique constraint لمنع الإدراج المزدوج
--- (إذا كان هذا مناسباً لمنطق التطبيق)
--- ALTER TABLE DiscountUsage 
--- ADD CONSTRAINT unique_customer_discount_per_minute 
--- UNIQUE (customer_id, discount_id, DATE_FORMAT(usage_date, '%Y-%m-%d %H:%i'));
 
 -- الحل الثالث: procedure للتحقق من وجود الخصم قبل الاستخدام
 DELIMITER $$

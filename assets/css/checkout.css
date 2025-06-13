@@ -35,6 +35,16 @@
   margin: 20px 0;
 }
 
+.success-message h1 , .success-message .order-number {
+  color: #000;
+}
+
+
+body.dark .success-message h1 ,body.dark .success-message .order-number {
+  color: #fff;
+}
+
+
 .success-message .btn {
   background-color: var(--primary-color);
   color: white;
@@ -265,6 +275,7 @@ fieldset {
 
 /* summary */
 .summary {
+  color: #000;
   margin-top: 40px;
   grid-column: 2 / 3;
   background: #fff;
@@ -702,6 +713,21 @@ input[type="radio"]:checked+.radio-dot {
               opacity: 1;
           }
       }
+
+      /* Fade out animation
+      .fade-out {
+          opacity: 0 !important;
+          animation: fadeOut 0.3s ease-in-out forwards;
+      }
+
+      @keyframes fadeOut {
+          from {
+              opacity: 1;
+          }
+          to {
+              opacity: 0;
+          }
+      } */
 
       /* Responsive design */
       @media (max-width: 768px) {

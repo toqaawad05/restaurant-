@@ -326,12 +326,13 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (navCount) navCount.textContent = totalItems;
 
-        const subtotal = getCurrentSubtotal();
+        const subtotal = getCurrentSubtotal(); // إجمالي السعر قبل الخصم
         const isInRange = validateDiscountRange(subtotal);
         const appliedDiscount = isInRange ? calculateDiscount(subtotal) : 0;
-        const tax = subtotal * 0.14;
-        const deliveryFee = subtotal > 100 ? 0 : 15;
-        const finalTotal = subtotal - appliedDiscount + tax + deliveryFee;
+        const discountedTotal = subtotal - appliedDiscount; // السعر بعد الخصم
+        const tax = discountedTotal * 0.14; // ✅ الضريبة على السعر بعد الخصم
+        const deliveryFee = subtotal > 100 ? 0 : 15; // حسب سياسة التوصيل
+        const finalTotal = discountedTotal + tax + deliveryFee;
 
         // Update displays
         const totalItemsElement = document.getElementById('total-items');
