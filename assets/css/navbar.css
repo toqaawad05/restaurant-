@@ -670,6 +670,81 @@ body.dark .empty-cart {
   color: #aaa;
 }
 
+/* Empty Cart Styling */
+.empty-cart-container {
+  text-align: center;
+  color: #666;
+}
+
+.empty-cart-icon {
+  margin-bottom: 15px;
+}
+
+.empty-cart-message {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+body.dark .empty-cart-message {
+  color: #fff;
+}
+
+.empty-cart-subtitle {
+  font-size: 14px;
+  color: #888;
+  margin-bottom: 25px;
+}
+
+body.dark .empty-cart-subtitle {
+  color: #b8b8b8;
+}
+
+.shop-now-btn {
+  display: inline-block;
+  background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+  color: white;
+  padding: 12px 25px;
+  border-radius: 25px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+}
+
+.shop-now-btn:hover {
+  background: linear-gradient(135deg, #ff5252, #ff7979);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+  color: white;
+  text-decoration: none;
+}
+
+.shop-now-btn i {
+  margin-right: 8px;
+}
+
+/* Alternative styling if you prefer a different color scheme */
+.shop-now-btn.alternative {
+  background: linear-gradient(135deg, #4CAF50, #66BB6A);
+  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.shop-now-btn.alternative:hover {
+  background: linear-gradient(135deg, #43A047, #5CB85C);
+  box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+}
+
+/* Error message styling */
+.error-message {
+  text-align: center;
+  padding: 20px;
+  color: #dc3545;
+  font-weight: 500;
+}
+
 /* Custom Scrollbar */
 .cart-dropdown::-webkit-scrollbar,
 .cart-items .cart-items-list::-webkit-scrollbar {

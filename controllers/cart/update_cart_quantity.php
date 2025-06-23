@@ -2,7 +2,7 @@
 include '../connection/config.php';
 
 // التأكد من أن المستخدم مسجل دخوله
-session_start();
+// session_start();
 if (!isset($_SESSION['customer_id'])) {
     echo json_encode(['error' => 'User not logged in']);
     $_SESSION['alert'] = "❌ You must be logged in to add items to cart.";

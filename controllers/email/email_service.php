@@ -1,4 +1,6 @@
 <?php
+// Load environment variables first
+require_once __DIR__ . '/../../config/env_loader.php';
 require_once __DIR__ . '/../../vendor/autoload.php';
 
 use PHPMailer\PHPMailer\PHPMailer;
@@ -12,15 +14,24 @@ class EmailService {
     private $smtp_port;
     private $from_email;
     private $from_name;
-    
+
     public function __construct() {
-        // Configure your SMTP settings here
-        $this->smtp_host = 'smtp.zoho.com';
-        $this->smtp_username = 'smartrest@zohomail.com';
-        $this->smtp_password = 'AVijnbghcTSq'; // Add your password here
-        $this->smtp_port = 587;
-        $this->from_email = 'smartrest@zohomail.com';
-        $this->from_name = 'Restaurant Support';
+        // Load from environment variables with fallback
+        $this->smtp_host = $_ENV['SMTP_HOST'] ?? getenv('SMTP_HOST') ?? 'smtp.zoho.com';
+        $this->smtp_username = $_ENV['SMTP_USERNAME'] ?? getenv('SMTP_USERNAME');
+        $this->smtp_password = $_ENV['SMTP_PASSWORD'] ?? getenv('SMTP_PASSWORD');
+        $this->smtp_port = $_ENV['SMTP_PORT'] ?? getenv('SMTP_PORT') ?? 587;
+        $this->from_email = $_ENV['FROM_EMAIL'] ?? getenv('FROM_EMAIL');
+        $this->from_name = $_ENV['FROM_NAME'] ?? getenv('FROM_NAME') ?? 'Restaurant Support';
+        
+        // Validate required credentials
+        if (empty($this->smtp_password) || empty($this->smtp_username)) {
+            throw new Exception('SMTP credentials not configured. Please check your .env file.');
+        }
+        
+        if (empty($this->from_email)) {
+            throw new Exception('FROM_EMAIL not configured. Please check your .env file.');
+        }
     }
     
     public function sendEmail($to_email, $subject, $body, $to_name = '') {
@@ -53,9 +64,10 @@ class EmailService {
             ];
             
         } catch (Exception $e) {
+            error_log("Email sending failed: {$mail->ErrorInfo}");
             return [
                 'success' => false,
-                'message' => "Email could not be sent. Error: {$mail->ErrorInfo}"
+                'message' => "Email could not be sent. Please try again later."
             ];
         }
     }

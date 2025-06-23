@@ -156,12 +156,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Cart
-    function toggleCart() {
-        if (cartDropdown) {
-            cartDropdown.style.display = 
-                cartDropdown.style.display === 'block' ? 'none' : 'block';
-        }
-    }
+    // function toggleCart() {
+    //     if (cartDropdown) {
+    //         cartDropdown.style.display = 
+    //             cartDropdown.style.display === 'block' ? 'none' : 'block';
+    //     }
+    // }
 
     if (cartIcon) {
         cartIcon.addEventListener('click', (e) => {
@@ -178,233 +178,137 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // window.removeItem = async function(itemId) {
-    //     if (itemId > 0) {
-    //         try {
-    //             const response = await fetch('controllers/cart/remove_cart_item.php', {
-    //                 method: 'POST',
-    //                 headers: {
-    //                     'Content-Type': 'application/x-www-form-urlencoded',
-    //                 },
-    //                 body: `product_id=${encodeURIComponent(itemId)}`
-    //             });
-                
-    //             // Check if response is ok first
-    //             if (!response.ok) {
-    //                 throw new Error(`HTTP error! status: ${response.status}`);
-    //             }
-                
-    //             const result = await response.json();
-                
-    //             // Your PHP returns {success: 'message'} or {error: 'message'} 
-    //             // So we check if 'success' property exists (not if it's true)
-    //             if (result.success) {
-    //                 // Find and remove the cart item from dropdown
-    //                 const cartItemElements = document.querySelectorAll('.cart-item-dropdown');
-    //                 cartItemElements.forEach(item => {
-    //                     const removeButton = item.querySelector('button[onclick*="' + itemId + '"]');
-    //                     if (removeButton) {
-    //                         // Add smooth fade out animation
-    //                         item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-    //                         item.style.opacity = '0';
-    //                         item.style.transform = 'translateX(100%)';
-                            
-    //                         setTimeout(() => {
-    //                             item.remove();
-    //                             updateCartDisplay();
-    //                         }, 300);
-    //                     }
-    //                 });
-                    
-    //                 // Update cart count - only call if function exists
-    //                 if (typeof fetchCartCount === 'function') {
-    //                     fetchCartCount();
-    //                 }
-                    
-    //                 // Show SweetAlert success message
-    //                 Swal.fire({
-    //                     icon: 'success',
-    //                     title: 'Removed!',
-    //                     text: 'Item removed from cart successfully',
-    //                     showConfirmButton: false,
-    //                     timer: 1500,
-    //                     toast: true,
-    //                     position: 'top-end',
-    //                     timerProgressBar: true
-    //                 });
-                    
-    //             } else if (result.error) {
-    //                 console.error('Failed to remove item:', result.error);
-    //                 Swal.fire({
-    //                     icon: 'error',
-    //                     title: 'Error!',
-    //                     text: result.error,
-    //                     confirmButtonText: 'OK'
-    //                 });
-    //             } else {
-    //                 // Fallback for unexpected response format
-    //                 console.error('Unexpected response format:', result);
-    //                 Swal.fire({
-    //                     icon: 'error',
-    //                     title: 'Error!',
-    //                     text: 'Unexpected server response',
-    //                     confirmButtonText: 'OK'
-    //                 });
-    //             }
-                
-    //         } catch (error) {
-    //             console.error('Error removing item:', error);
-                
-    //             // Add more specific error handling
-    //             let errorMessage = 'Unable to connect to server. Please try again.';
-                
-    //             if (error.name === 'SyntaxError') {
-    //                 errorMessage = 'Server returned invalid response. Please try again.';
-    //                 console.error('Possible PHP error or non-JSON response');
-    //             } else if (error.message.includes('HTTP error')) {
-    //                 errorMessage = `Server error: ${error.message}`;
-    //             }
-                
-    //             Swal.fire({
-    //                 icon: 'error',
-    //                 title: 'Network Error!',
-    //                 text: errorMessage,
-    //                 confirmButtonText: 'OK'
-    //             });
-    //         }
-    //     }
-    // }
-    
+
 
 
     // Enhanced removeItem function with dynamic empty state
-window.removeItem = async function(itemId) {
-    if (itemId > 0) {
-        try {
-            const response = await fetch('controllers/cart/remove_cart_item.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                },
-                body: `product_id=${encodeURIComponent(itemId)}`
-            });
+// window.removeItem = async function(itemId) {
+//     if (itemId > 0) {
+//         try {
+//             const response = await fetch('controllers/cart/remove_cart_item.php', {
+//                 method: 'POST',
+//                 headers: {
+//                     'Content-Type': 'application/x-www-form-urlencoded',
+//                 },
+//                 body: `product_id=${encodeURIComponent(itemId)}`
+//             });
             
-            // Check if response is ok first
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
+//             // Check if response is ok first
+//             if (!response.ok) {
+//                 throw new Error(`HTTP error! status: ${response.status}`);
+//             }
             
-            const result = await response.json();
+//             const result = await response.json();
             
-            // Your PHP returns {success: 'message'} or {error: 'message'} 
-            // So we check if 'success' property exists (not if it's true)
-            if (result.success) {
-                // Find and remove the cart item from dropdown
-                const cartItemElements = document.querySelectorAll('.cart-item-dropdown');
-                cartItemElements.forEach(item => {
-                    const removeButton = item.querySelector('button[onclick*="' + itemId + '"]');
-                    if (removeButton) {
-                        // Add smooth fade out animation
-                        item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
-                        item.style.opacity = '0';
-                        item.style.transform = 'translateX(100%)';
+//             // Your PHP returns {success: 'message'} or {error: 'message'} 
+//             // So we check if 'success' property exists (not if it's true)
+//             if (result.success) {
+//                 // Find and remove the cart item from dropdown
+//                 const cartItemElements = document.querySelectorAll('.cart-item-dropdown');
+//                 cartItemElements.forEach(item => {
+//                     const removeButton = item.querySelector('button[onclick*="' + itemId + '"]');
+//                     if (removeButton) {
+//                         // Add smooth fade out animation
+//                         item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+//                         item.style.opacity = '0';
+//                         item.style.transform = 'translateX(100%)';
                         
-                        setTimeout(() => {
-                            item.remove();
-                            updateCartDisplay();
-                        }, 300);
-                    }
-                });
+//                         setTimeout(() => {
+//                             item.remove();
+//                             updateCartDisplay();
+//                         }, 300);
+//                     }
+//                 });
                 
-                // Update cart count - only call if function exists
-                if (typeof fetchCartCount === 'function') {
-                    fetchCartCount();
-                }
+//                 // Update cart count - only call if function exists
+//                 if (typeof fetchCartCount === 'function') {
+//                     fetchCartCount();
+//                 }
                 
-                // Show SweetAlert success message
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Removed!',
-                    text: 'Item removed from cart successfully',
-                    showConfirmButton: false,
-                    timer: 1500,
-                    toast: true,
-                    position: 'top-end',
-                    timerProgressBar: true
-                });
+//                 // Show SweetAlert success message
+//                 Swal.fire({
+//                     icon: 'success',
+//                     title: 'Removed!',
+//                     text: 'Item removed from cart successfully',
+//                     showConfirmButton: false,
+//                     timer: 1500,
+//                     toast: true,
+//                     position: 'top-end',
+//                     timerProgressBar: true
+//                 });
                 
-            } else if (result.error) {
-                console.error('Failed to remove item:', result.error);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error!',
-                    text: result.error,
-                    confirmButtonText: 'OK'
-                });
-            } else {
-                // Fallback for unexpected response format
-                console.error('Unexpected response format:', result);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error!',
-                    text: 'Unexpected server response',
-                    confirmButtonText: 'OK'
-                });
-            }
+//             } else if (result.error) {
+//                 console.error('Failed to remove item:', result.error);
+//                 Swal.fire({
+//                     icon: 'error',
+//                     title: 'Error!',
+//                     text: result.error,
+//                     confirmButtonText: 'OK'
+//                 });
+//             } else {
+//                 // Fallback for unexpected response format
+//                 console.error('Unexpected response format:', result);
+//                 Swal.fire({
+//                     icon: 'error',
+//                     title: 'Error!',
+//                     text: 'Unexpected server response',
+//                     confirmButtonText: 'OK'
+//                 });
+//             }
             
-        } catch (error) {
-            console.error('Error removing item:', error);
+//         } catch (error) {
+//             console.error('Error removing item:', error);
             
-            // Add more specific error handling
-            let errorMessage = 'Unable to connect to server. Please try again.';
+//             // Add more specific error handling
+//             let errorMessage = 'Unable to connect to server. Please try again.';
             
-            if (error.name === 'SyntaxError') {
-                errorMessage = 'Server returned invalid response. Please try again.';
-                console.error('Possible PHP error or non-JSON response');
-            } else if (error.message.includes('HTTP error')) {
-                errorMessage = `Server error: ${error.message}`;
-            }
+//             if (error.name === 'SyntaxError') {
+//                 errorMessage = 'Server returned invalid response. Please try again.';
+//                 console.error('Possible PHP error or non-JSON response');
+//             } else if (error.message.includes('HTTP error')) {
+//                 errorMessage = `Server error: ${error.message}`;
+//             }
             
-            Swal.fire({
-                icon: 'error',
-                title: 'Network Error!',
-                text: errorMessage,
-                confirmButtonText: 'OK'
-            });
-        }
-    }
-}
+//             Swal.fire({
+//                 icon: 'error',
+//                 title: 'Network Error!',
+//                 text: errorMessage,
+//                 confirmButtonText: 'OK'
+//             });
+//         }
+//     }
+// }
 
 
 
 // Helper function to update cart display
-    function updateCartDisplay() {
-        const cartItemsList = document.querySelector('.cart-items-list');
-        const cartSummary = document.querySelector('.cart-summary');
+    // function updateCartDisplay() {
+    //     const cartItemsList = document.querySelector('.cart-items-list');
+    //     const cartSummary = document.querySelector('.cart-summary');
         
-        if (!cartItemsList) return;
+    //     if (!cartItemsList) return;
         
-        const cartItems = cartItemsList.querySelectorAll('.cart-item-dropdown');
+    //     const cartItems = cartItemsList.querySelectorAll('.cart-item-dropdown');
         
-        // If no items left, show empty cart message and hide summary
-        if (cartItems.length === 0) {
-            // Hide all cart items and show empty message
-            cartItemsList.innerHTML = '<p class="empty-cart">Your shopping cart is empty</p>';
+    //     // If no items left, show empty cart message and hide summary
+    //     if (cartItems.length === 0) {
+    //         // Hide all cart items and show empty message
+    //         cartItemsList.innerHTML = '<p class="empty-cart">Your shopping cart is empty</p>';
             
-            // Hide cart summary if exists
-            if (cartSummary) {
-                cartSummary.style.display = 'none';
-            }
-        } else {
-            // Show cart summary if items exist
-            if (cartSummary) {
-                cartSummary.style.display = 'block';
-            }
+    //         // Hide cart summary if exists
+    //         if (cartSummary) {
+    //             cartSummary.style.display = 'none';
+    //         }
+    //     } else {
+    //         // Show cart summary if items exist
+    //         if (cartSummary) {
+    //             cartSummary.style.display = 'block';
+    //         }
             
-            // Update subtotal
-            updateCartSubtotal();
-        }
-    }
+    //         // Update subtotal
+    //         updateCartSubtotal();
+    //     }
+    // }
 
     // Cart Counter
     function fetchCartCount() {
