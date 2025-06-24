@@ -48,17 +48,7 @@ $delivery_fee = ($total_price > 100) ? 0 : 15; // شحن مجاني فوق 100$
     <link rel="stylesheet" href="assets/css/cart.css">
 </head>
 <body>
-<div id="loader">
-    <video autoplay loop muted playsinline id="loader-video">
-    <source src="assets/imgs/home/0.webm" type="video/webm">
-    </video>
-    <h1 id="g">still loading..</h1>
 
-    <!--   <img src="cooking.gif" alt="gif" id="gif-img">
-    <audio id="loader-sound" autoplay>
-        <source src="cooking-sound.mp3" type="audio/mp3">
-    </audio> -->
-</div>
 <nav id="CalledNav">
     <?php include "components/nav.php" ?>
 </nav>
@@ -185,9 +175,7 @@ $delivery_fee = ($total_price > 100) ? 0 : 15; // شحن مجاني فوق 100$
             window.location.href = "checkout.php";
         }
     </script>
-    <script src="assets/js/nav.js"></script>
-    <script src="assets/js/dark.js"></script>
     <script src="assets/js/cart.js"></script>
-    <script src="./assets/sweetalert2/sweetalert2.min.js"></script>
+    <!-- <script src="./assets/sweetalert2/sweetalert2.min.js"></script> -->
 </body>
 </html>

@@ -37,3 +37,6 @@
         &copy; 2025 Dev Team Restaurant. All rights reserved.
     </div>
 </footer>
+
+<script src="./assets/js/loader.js"></script>
+<script src="./assets/js/dark.js"></script>

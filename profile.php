@@ -53,17 +53,6 @@ try {
 
 </head>
 <body>
-<div id="loader">
-    <video autoplay loop muted playsinline id="loader-video">
-      <source src="assets/imgs/home/0.webm" type="video/webm">
-    </video>
-    <h1 id="g">still loading..</h1>
-
-    <!--   <img src="cooking.gif" alt="gif" id="gif-img">
-    <audio id="loader-sound" autoplay>
-        <source src="cooking-sound.mp3" type="audio/mp3">
-      </audio> -->
-  </div>
   <!-- Alert message -->
   <?php if (!empty($alert)) : ?>
     <script>
@@ -356,11 +345,8 @@ try {
   <?php include "components/foot.php" ?>
 
   <!-- Scripts -->
-  <script src="./assets/js/loader.js"></script>
-  <script src="./assets/js/nav.js"></script>
-  <script src="./assets/js/dark.js"></script>
   <script src="./assets/js/profile.js"></script>
   <script src="./assets/js/menu.js"></script>
-  <script src="./assets/sweetalert2/sweetalert2.min.js"></script>
+  <!-- <script src="./assets/sweetalert2/sweetalert2.min.js"></script> -->
 </body>
 </html>

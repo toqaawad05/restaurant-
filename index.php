@@ -28,13 +28,7 @@ $stmt->bind_param("i", $_SESSION['customer_id']);
   <link rel="stylesheet" href="assets/css/home.css">
 </head>
 <body>
-  <div id="loader">
-    <video autoplay loop muted playsinline id="loader-video">
-      <source src="assets/imgs/home/0.webm" type="video/webm">
-    </video>
-    <h1 id="g">still loading..</h1>
-
-  </div>
+  
   <?php if (!empty($alert)) : ?>
       <script>
           document.addEventListener('DOMContentLoaded', function () {
@@ -331,13 +325,6 @@ $stmt->bind_param("i", $_SESSION['customer_id']);
   </section>
 
   <?php include "components/foot.php" ?>
-
-  <script src="./assets/js/loader.js"></script>
-  <script src="./assets/js/dark.js"></script>
-
-  <script defer src="assets/js/nav.js"></script>
   <script defer src="assets/js/home.js"></script>
-  <!-- <script defer src="assets/js/cart.js"></script>-->
-  <script src="./assets/sweetalert2/sweetalert2.min.js"></script>
 </body>
 </html>

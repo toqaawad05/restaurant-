@@ -20,12 +20,6 @@ $customer_id = $_SESSION['customer_id'];
     <link rel="stylesheet" href="./assets/css/order.css">
 </head>
 <body>
-    <div id="loader">
-        <video autoplay muted loop playsinline id="loader-video">
-        <source src="assets/imgs/home/0.webm" type="video/webm">
-        </video>
-        <h1 id="g">still loading..</h1>
-    </div>
 
     <nav id="CalledNav">
         <?php include "components/nav.php" ?>
@@ -258,14 +252,8 @@ $customer_id = $_SESSION['customer_id'];
 
     
 
-    <!-- Footer -->
     <?php include "components/foot.php" ?>
-
-    <!-- JavaScript -->
-    <script src="./assets/js/loader.js"></script>
     <script src="./assets/js/orders.js"></script>
-    <script src="./assets/js/nav.js"></script>
-    <script src="./assets/js/dark.js"></script>
-    <script src="./assets/sweetalert2/sweetalert2.min.js"></script>
+    <!-- <script src="./assets/sweetalert2/sweetalert2.min.js"></script> -->
 </body>
 </html>

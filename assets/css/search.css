@@ -1,0 +1,43 @@
+.search-header {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.search-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+    padding: 0 20px;
+}
+
+.search-query {
+    font-size: 1.2em;
+    color: #ff9500;
+}
+
+.sort-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.sort-controls select {
+    padding: 8px 15px;
+    border-radius: 20px;
+    border: 1px solid #ddd;
+    background-color: white;
+    cursor: pointer;
+}
+
+.no-results {
+    text-align: center;
+    padding: 50px;
+    font-size: 1.2em;
+    color: #666;
+}
+
+body.dark .sort-controls select {
+    background-color: #333;
+    color: white;
+    border-color: #555;
+}
