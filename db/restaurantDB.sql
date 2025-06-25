@@ -652,7 +652,7 @@ SELECT
     f.added_at
 FROM Favorite f
 JOIN Customer c ON f.customer_id = c.customer_id
-JOIN product p ON f.product_id = p.product_id
+JOIN Product p ON f.product_id = p.product_id
 JOIN Category cat ON p.category_id = cat.category_id;
 
 
