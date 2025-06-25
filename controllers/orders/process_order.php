@@ -2,6 +2,9 @@
 include "../connection/config.php";
 include "../email/email_service.php"; // Include the email service
 
+// Set proper content type header
+header('Content-Type: application/json; charset=utf-8');
+
 // التحقق من تسجيل الدخول
 if (!isset($_SESSION['customer_id'])) {
     http_response_code(401);
