@@ -1,7 +1,7 @@
 <?php
 // Load environment variables first
 require_once __DIR__ . '/../../config/env_loader.php';
-require_once __DIR__ . '/lib/phpmailer_autoload.php';
+require_once __DIR__ . '/../../lib/autoload.php';
 
 // Now you can use PHPMailer normally
 use PHPMailer\PHPMailer\PHPMailer;
