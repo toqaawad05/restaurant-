@@ -27,6 +27,7 @@ if (isset($_SESSION['alert'])) {
     <link rel="stylesheet" href="assets/css/darkMode.css" />
     <link rel="stylesheet" href="assets/AdminCss/tables.css">
     <link rel="stylesheet" href="assets/AdminCss/admin.css">
+    <link rel="stylesheet" href="./assets/css/loader.css">
 </head>
 <body>
 <div id="loader">
